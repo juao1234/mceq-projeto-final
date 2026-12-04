@@ -11,7 +11,7 @@
 1. **Nome da base e autores:**  
    * **Título:** *Artifacts of a Controlled Experiment About the Impact of Microservice API Patterns on Understandability*  
    * **Autores:** Justus Bogner (Vrije Universiteit Amsterdam), Pawel Wójcik (Independent Researcher) e Olaf Zimmermann (OST – Ostschweizer Fachhochschule).  
-   * **Artigo científico associado:** Bogner, J., Wójcik, P., & Zimmermann, O. (2024). *How Do Microservice API Patterns Impact Understandability? A Controlled Experiment*. Proceedings of the IEEE/ACM International Conference on Program Comprehension (ICPC 2024).
+   * **Artigo científico associado:** Bogner, J., Wójcik, P., & Zimmermann, O. (2024). *How Do Microservice API Patterns Impact Understandability? A Controlled Experiment*. Proceedings of the IEEE 21st International Conference on Software Architecture (ICSA 2024), p. 158–169. DOI: 10.1109/ICSA59870.2024.00023.
 
 2. **Link original ou DOI:**  
    * **DOI:** `10.5281/zenodo.10814369`  
@@ -47,7 +47,7 @@ Os arquivos originais foram salvos intactos na pasta `dados/brutos/` do reposit�
 
 ## 3. Verificação dos Critérios de Avaliação da Base (Seção 3.2 do Roteiro)
 
-* **Proveniência:** Pacote de replicação oficial depositado no Zenodo pelos próprios autores do experimento controlado, com DOI fixo e artigo publicado no ICPC 2024.
+* **Proveniência:** Pacote de replicação oficial depositado no Zenodo pelos próprios autores do experimento controlado, com DOI fixo e artigo publicado no ICSA 2024.
 * **Documentação:** Acompanha descrição completa das tarefas (`pattern-tasks.md`) e scripts comentados explicando cada coluna e cálculo das métricas.
 * **Licença:** Licença aberta CC BY 4.0 declarada formalmente no Zenodo e no arquivo `LICENSE.md`.
 * **Tamanho:** A versão intermediária contém 66 participantes completos. A versão final utilizada pela equipe contém **65 participantes**, divididos aleatoriamente em 2 grupos/sequências (35 no Grupo 1 e 30 no Grupo 2), após a remoção do participante de ID `54` por tempos acima de 400 s. O desenho prevê 12 tarefas por participante; a quantidade efetivamente analisável deve ser informada junto com os valores ausentes e filtros aplicados.

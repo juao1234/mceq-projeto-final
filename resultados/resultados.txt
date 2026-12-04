@@ -1,0 +1,56 @@
+======================================================================
+1. DADOS
+======================================================================
+Arquivo: dados/brutos/results-03-final.csv
+Participantes no arquivo final: 65
+Por sequência (randnumber): {1: 35, 2: 30}
+ID 54 presente (removido pelos autores): False
+Respostas ausentes além das estruturais: 4
+Participantes com 11 tarefas válidas: ID 63 (P=5, N=6), ID 65 (P=5, N=6), ID 80 (P=6, N=5), ID 89 (P=5, N=6)
+Respostas com duração < 10 s mantidas na análise principal: 8 (IDs: 84 (5), 86 (1), 153 (1), 158 (1))
+Dados limpos gravados em dados/limpos/corretude_por_participante.csv (65 linhas)
+
+======================================================================
+2. ESTATÍSTICA DESCRITIVA (% de acertos por participante)
+======================================================================
+              variavel  n  media   dp  mediana   q1    q3   min   max
+        P (com padrão) 65   79.9 20.2     83.3 66.7 100.0  33.3 100.0
+        N (sem padrão) 65   69.8 21.1     66.7 50.0  83.3  16.7 100.0
+Diferença P − N (p.p.) 65   10.1 16.9      0.0  0.0  16.7 -16.7  50.0
+d > 0: 32 | d = 0: 26 | d < 0: 7
+Sequência 1 (n = 35): P = 79.9%, N = 66.7%, d = +13.2 p.p.
+Sequência 2 (n = 30): P = 80.0%, N = 73.6%, d = +6.4 p.p.
+
+======================================================================
+3. TESTE CONFIRMATÓRIO (H1 bilateral, alpha = 0,05)
+======================================================================
+Pressuposto — Shapiro-Wilk nas diferenças: W = 0.893, p = 3.8e-05
+  assimetria = 0.52; excesso de curtose = -0.10; min = -16.7 p.p.; max = +50.0 p.p.
+t pareado (principal): t(64) = 4.83, p = 8.9e-06 -> rejeita H0
+  t crítico bilateral (gl = 64) = 1.998
+  diferença média P − N = +10.1 p.p.; IC 95% [5.9; 14.3]; bootstrap [6.2; 14.3]
+  d_z = 0.60; IC 95% t não central [0.33; 0.86]; bootstrap [0.39; 0.84]; g_av = 0.48
+Wilcoxon dos postos sinalizados (alternativo): T = 115, z = -3.89, p = 9.9e-05, n efetivo = 39 (26 diferenças nulas) -> rejeita H0
+  r bisserial (amostra completa, n = 65) = 0.56; IC 95% bootstrap [0.34; 0.75]
+  r bisserial (sem empates, n = 39) = 0.71
+  mediana de d = 0.0 p.p.; IC 95% bootstrap [0.0; 16.7]
+Figura 1 gravada em figuras/figura1_corretude_pareada.png e .pdf
+
+======================================================================
+4. ANÁLISES EXPLORATÓRIAS (não confirmatórias)
+======================================================================
+Estimador balanceado entre sequências: +9.8 p.p.; IC 95% [5.7; 13.9]; t = 4.80, p = 1.0e-05
+Diferença entre sequências (Welch em d): t = 1.66, p = 0.1
+  t pareado na sequência 1: t(34) = 4.47, p = 8.2e-05
+  t pareado na sequência 2: t(29) = 2.27, p = 0.031
+Filtro 10–400 s (8 respostas a menos): n = 65; d = +10.4 p.p.; t(64) = 4.97, p = 5.2e-06; d_z = 0.62; Wilcoxon p = 9.4e-05
+Por padrão (McNemar exato, correção de Holm para 6 comparações):
+          padrao  n  acerto_P_%  acerto_N_%  dif_p.p.  so_P  so_N  p_exato  p_holm
+    Error Report 65      76.923      72.308     4.615    15    12    0.701   1.000
+  Parameter Tree 65      84.615      55.385    29.231    29    10    0.003   0.020
+       Wish List 63      61.905      57.143     4.762    10     7    0.629   1.000
+Metadata Element 64      98.438      90.625     7.812     5     0    0.062   0.250
+     API Gateway 64      85.938      85.938     0.000     5     5    1.000   1.000
+  Request Bundle 65      70.769      58.462    12.308    10     2    0.039   0.193
+
+Total de testes de hipótese executados: 2 confirmatórios (t + Wilcoxon) e 11 exploratórios. Bootstrap: semente 2026, B = 10000.
