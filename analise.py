@@ -86,11 +86,24 @@ def fmt_p(p: float) -> str:
 # ---------------------------------------------------------------------------
 # Tamanhos de efeito
 # ---------------------------------------------------------------------------
+def paired_rank_differences(responses: pd.DataFrame) -> np.ndarray:
+    """Diferenças P − N em unidades inteiras do menor denominador comum."""
+    p, n = responses[P_COLS], responses[N_COLS]
+    count_p, count_n = p.count(axis=1), n.count(axis=1)
+    if (count_p.eq(0) | count_n.eq(0)).any():
+        raise ValueError("O teste pareado exige respostas nas duas condições.")
+    # Na análise principal os denominadores são 5 e 6: um passo equivale a 1/30.
+    scale = np.lcm.reduce(np.concatenate([count_p, count_n]))
+    score_p = p.sum(axis=1).astype(int) * (scale // count_p)
+    score_n = n.sum(axis=1).astype(int) * (scale // count_n)
+    return (score_p - score_n).to_numpy()
+
+
 def rank_biserial(diffs: np.ndarray, keep_zeros: bool) -> float:
     """Correlação bisserial de postos (Kerby, 2014): (R+ - R-) / soma total dos postos.
 
-    keep_zeros=True  -> zeros entram no ranqueamento e no total (convenção
-                        "zsplit"/Pratt; amostra completa, n = 65).
+    keep_zeros=True  -> zeros entram no ranqueamento e no denominador,
+                        com contribuição nula para R+ - R-.
     keep_zeros=False -> zeros descartados (convenção "wilcox"; n efetivo).
     """
     diffs = np.asarray(diffs, dtype=float)
@@ -204,6 +217,7 @@ def plot_figure(clean: pd.DataFrame, mean_d: float, ci_d: tuple[float, float]) -
 # Execução
 # ---------------------------------------------------------------------------
 def main() -> None:
+    _report.clear()
     df = pd.read_csv(RAW_PATH)
     log("=" * 70)
     log("1. DADOS")
@@ -264,12 +278,13 @@ def main() -> None:
     j = 1 - 3 / (4 * (n - 1) - 1)  # correção de Hedges
     g_av = j * mean_d / sd_av
 
-    w_res = stats.wilcoxon(clean["corretude_P"], clean["corretude_N"], alternative="two-sided",
-                           zero_method="wilcox", method="approx")
-    n_nonzero = int(np.count_nonzero(d))
-    z_w = stats.norm.isf(w_res.pvalue / 2) * (-1 if w_res.statistic < n_nonzero * (n_nonzero + 1) / 4 else 1)
-    rb_full = rank_biserial(d, keep_zeros=True)
-    rb_nonzero = rank_biserial(d, keep_zeros=False)
+    rank_diffs = paired_rank_differences(responses)
+    w_res = stats.wilcoxon(rank_diffs, alternative="two-sided", zero_method="wilcox",
+                           method="asymptotic", correction=False)
+    n_nonzero = int(np.count_nonzero(rank_diffs))
+    z_w = w_res.zstatistic
+    rb_full = rank_biserial(rank_diffs, keep_zeros=True)
+    rb_nonzero = rank_biserial(rank_diffs, keep_zeros=False)
 
     rng = np.random.default_rng(SEED)
     idx = rng.integers(0, n, size=(BOOTSTRAP_REPS, n))
@@ -277,7 +292,7 @@ def main() -> None:
     boot_mean = boot.mean(axis=1)
     boot_dz = boot_mean / boot.std(axis=1, ddof=1)
     boot_median = np.median(boot, axis=1)
-    boot_rb = np.array([rank_biserial(row, keep_zeros=True) for row in boot])
+    boot_rb = np.array([rank_biserial(row, keep_zeros=True) for row in rank_diffs[idx]])
     q = [ALPHA / 2, 1 - ALPHA / 2]
     ci_boot_mean = np.quantile(boot_mean, q)
     ci_boot_dz = np.nanquantile(boot_dz, q)
@@ -296,9 +311,9 @@ def main() -> None:
         f"bootstrap [{ci_boot_dz[0]:.2f}; {ci_boot_dz[1]:.2f}]; g_av = {g_av:.2f}")
     w_decision = "rejeita H0" if w_res.pvalue < ALPHA else "não rejeita H0"
     log(f"Wilcoxon dos postos sinalizados (alternativo): T = {w_res.statistic:.0f}, z = {z_w:.2f}, "
-        f"p = {fmt_p(w_res.pvalue)}, n efetivo = {n_nonzero} ({n - n_nonzero} diferenças nulas) -> {w_decision}")
+        f"p = {w_res.pvalue:.3g}, n efetivo = {n_nonzero} ({n - n_nonzero} diferenças nulas) -> {w_decision}")
     log(f"  r bisserial (amostra completa, n = {n}) = {rb_full:.2f}; IC 95% bootstrap [{ci_boot_rb[0]:.2f}; {ci_boot_rb[1]:.2f}]")
-    log(f"  r bisserial (sem empates, n = {n_nonzero}) = {rb_nonzero:.2f}")
+    log(f"  r bisserial (sem diferenças nulas, n = {n_nonzero}) = {rb_nonzero:.2f}")
     log(f"  mediana de d = {np.median(d)*100:.1f} p.p.; IC 95% bootstrap [{ci_boot_median[0]*100:.1f}; {ci_boot_median[1]*100:.1f}]")
 
     pd.DataFrame([
@@ -343,10 +358,12 @@ def main() -> None:
     fp = pd.DataFrame({"P": filtered[P_COLS].mean(axis=1), "N": filtered[N_COLS].mean(axis=1)}).dropna()
     fd = fp["P"] - fp["N"]
     ft = stats.ttest_rel(fp["P"], fp["N"])
-    fw = stats.wilcoxon(fp["P"], fp["N"], zero_method="wilcox", method="approx")
+    filtered_rank_diffs = paired_rank_differences(filtered.loc[fp.index])
+    fw = stats.wilcoxon(filtered_rank_diffs, alternative="two-sided", zero_method="wilcox",
+                        method="asymptotic", correction=False)
     log(f"Filtro {MIN_TASK_SECONDS}–{MAX_TASK_SECONDS} s ({removed} respostas a menos): n = {len(fp)}; "
         f"d = {fd.mean()*100:+.1f} p.p.; t({len(fp)-1}) = {ft.statistic:.2f}, p = {fmt_p(ft.pvalue)}; "
-        f"d_z = {fd.mean()/fd.std(ddof=1):.2f}; Wilcoxon p = {fmt_p(fw.pvalue)}")
+        f"d_z = {fd.mean()/fd.std(ddof=1):.2f}; Wilcoxon p = {fw.pvalue:.3g}")
 
     # 4.3 Por padrão: McNemar exato + Holm (6 comparações)
     rows = []
@@ -369,8 +386,10 @@ def main() -> None:
     log(by_pattern.round(3).to_string(index=False))
 
     log()
+    # Sequências: estimador balanceado, Welch e um t por sequência. Filtro: t e Wilcoxon.
+    n_exploratory = 2 + len(groups) + 2 + len(by_pattern)
     log(f"Total de testes de hipótese executados: 2 confirmatórios (t + Wilcoxon) e "
-        f"{1 + 2 + 2 + len(PATTERNS)} exploratórios. Bootstrap: semente {SEED}, B = {BOOTSTRAP_REPS}.")
+        f"{n_exploratory} exploratórios. Bootstrap: semente {SEED}, B = {BOOTSTRAP_REPS}.")
 
     (RESULTS_DIR / "resultados.txt").write_text("\n".join(_report) + "\n", encoding="utf-8")
 
