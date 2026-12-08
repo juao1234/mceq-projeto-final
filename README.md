@@ -4,7 +4,9 @@ Repositório da equipe para o Projeto Final de **12576 – Métodos de Computaç
 
 **Equipe:** Augusto Fidélis dos Santos Custódio (RA 24024320) · João Pedro Pires de Andrade (RA 23025141) · Lucca Schroelder Scovini (RA 24011609)
 
-**Vídeo (YouTube, não listado):** _inserir link_
+[Relatório em Word para revisão da equipe](docs/Relatorio_Final_MCEQ.docx)
+
+**Vídeo (YouTube, não listado):** https://youtu.be/yUtKE1zqWEs
 
 ---
 
